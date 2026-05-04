@@ -1,65 +1,64 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { authFetch } from "../api";
+import { authFetch, publicFetch } from "../api";
 import "../App.css";
 
 function AdminReports() {
   const navigate = useNavigate();
-  const [items,   setItems]   = useState([]);
+  const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
 
   const fetchItems = () => {
     setLoading(true);
-    fetch("http://localhost:5000/api/items")
-      .then(r => r.json())
-      .then(d => { setItems(Array.isArray(d) ? d : []); setLoading(false); })
+    publicFetch("/items")
+      .then((r) => r.json())
+      .then((d) => {
+        setItems(Array.isArray(d) ? d : []);
+        setLoading(false);
+      })
       .catch(() => setLoading(false));
   };
 
   useEffect(fetchItems, []);
 
-  const updateStatus = async (item_id, status) => {
+  const updateStatus = async (itemId, status) => {
     try {
-      const res = await authFetch(`/items/${item_id}/status`, {
+      const res = await authFetch(`/items/${itemId}/status`, {
         method: "PATCH",
         body: JSON.stringify({ status }),
       });
       const data = await res.json();
       alert(data.message);
-      fetchItems(); // refresh
+      fetchItems();
     } catch {
       alert("Error updating status");
     }
   };
 
-  const formatDate = (d) =>
-    d ? new Date(d).toLocaleDateString("en-PK", { day: "numeric", month: "short", year: "numeric" }) : "—";
+  const formatDate = (value) =>
+    value ? new Date(value).toLocaleDateString("en-PK", { day: "numeric", month: "short", year: "numeric" }) : "-";
 
   return (
     <div className="shell">
       <header className="topbar">
-        <div className="topbar-brand">
-          <span className="brand-icon">📦</span>
-          Lost & Found
-        </div>
+        <div className="topbar-brand">Lost & Found</div>
         <div className="topbar-right">
           <button className="logout-btn" onClick={() => navigate("/dashboard")}>
-            ← Dashboard
+            Back
           </button>
         </div>
       </header>
 
       <main className="page-content">
         <div className="page-header">
-          <h1> Manage Reports</h1>
-          <p>Review, approve, or reject item reports</p>
+          <h1>Manage Reports</h1>
+          <p>Review, approve, reject, or complete item reports.</p>
         </div>
 
         {loading ? (
           <div className="loading-dots"><span /><span /><span /></div>
         ) : items.length === 0 ? (
           <div className="empty-state">
-            <div className="empty-icon"></div>
             <h3>No items</h3>
             <p>No items have been reported yet.</p>
           </div>
@@ -79,13 +78,13 @@ function AdminReports() {
                 </tr>
               </thead>
               <tbody>
-                {items.map(item => (
+                {items.map((item) => (
                   <tr key={item.item_id}>
                     <td>
                       <div style={{ fontWeight: 600 }}>{item.item_name}</div>
                       {item.description && (
                         <div style={{ fontSize: 12, color: "var(--text-secondary)", marginTop: 2 }}>
-                          {item.description.slice(0, 50)}{item.description.length > 50 ? "…" : ""}
+                          {item.description.slice(0, 50)}{item.description.length > 50 ? "..." : ""}
                         </div>
                       )}
                     </td>
@@ -103,28 +102,22 @@ function AdminReports() {
                     <td>
                       <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                         {item.status !== "approved" && (
-                          <button
-                            className="table-action-btn approve"
-                            onClick={() => updateStatus(item.item_id, "approved")}
-                          >
-                            ✓ Approve
+                          <button className="table-action-btn approve" onClick={() => updateStatus(item.item_id, "approved")}>
+                            Approve
                           </button>
                         )}
                         {item.status !== "rejected" && (
-                          <button
-                            className="table-action-btn reject"
-                            onClick={() => updateStatus(item.item_id, "rejected")}
-                          >
-                            ✕ Reject
+                          <button className="table-action-btn reject" onClick={() => updateStatus(item.item_id, "rejected")}>
+                            Reject
                           </button>
                         )}
-                        {item.status !== "resolved" && (
+                        {item.status !== "returned" && (
                           <button
                             className="table-action-btn approve"
                             style={{ background: "rgba(124,106,247,0.12)", color: "var(--accent)", borderColor: "rgba(124,106,247,0.2)" }}
-                            onClick={() => updateStatus(item.item_id, "resolved")}
+                            onClick={() => updateStatus(item.item_id, "returned")}
                           >
-                            ✔ Resolve
+                            Return
                           </button>
                         )}
                       </div>

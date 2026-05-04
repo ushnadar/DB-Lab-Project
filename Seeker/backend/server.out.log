@@ -1,0 +1,23 @@
+ Server running on http://localhost:5000
+DB Error: ConnectionError: Failed to connect to LENOVO:1433 - getaddrinfo ENOTFOUND lenovo
+    at D:\weasel\seekr\DB-Lab-Project\Seeker\backend\node_modules\mssql\lib\tedious\connection-pool.js:85:17
+    at Connection.onConnect (D:\weasel\seekr\DB-Lab-Project\Seeker\backend\node_modules\tedious\lib\connection.js:874:9)
+    at Object.onceWrapper (node:events:631:12)
+    at Connection.emit (node:events:509:20)
+    at Connection.emit (D:\weasel\seekr\DB-Lab-Project\Seeker\backend\node_modules\tedious\lib\connection.js:1013:18)
+    at D:\weasel\seekr\DB-Lab-Project\Seeker\backend\node_modules\tedious\lib\connection.js:892:14
+    at process.processTicksAndRejections (node:internal/process/task_queues:85:11) {
+  code: 'ESOCKET',
+  originalError: ConnectionError: Failed to connect to LENOVO:1433 - getaddrinfo ENOTFOUND lenovo
+      at Connection.wrapSocketError (D:\weasel\seekr\DB-Lab-Project\Seeker\backend\node_modules\tedious\lib\connection.js:1394:14)
+      at Connection.initialiseConnection (D:\weasel\seekr\DB-Lab-Project\Seeker\backend\node_modules\tedious\lib\connection.js:1066:20) {
+    code: 'ESOCKET',
+    [cause]: Error: getaddrinfo ENOTFOUND lenovo
+        at GetAddrInfoReqWrap.onlookupall [as oncomplete] (node:dns:121:26) {
+      errno: -3008,
+      code: 'ENOTFOUND',
+      syscall: 'getaddrinfo',
+      hostname: 'lenovo'
+    }
+  }
+}

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
+import { publicFetch } from "../api";
 import "../App.css";
 
 const RULES = { minLength: 8 };
@@ -14,7 +15,7 @@ const checkStrength = (password) => {
     { pass: /[A-Z]/.test(password), hint: "One uppercase letter (A-Z)" },
     { pass: /[a-z]/.test(password), hint: "One lowercase letter (a-z)" },
     { pass: /[0-9]/.test(password), hint: "One number (0-9)" },
-    { pass: /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password), hint: "One special character" },
+    { pass: /[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/.test(password), hint: "One special character" },
   ];
 
   const score = checks.filter((c) => c.pass).length;
@@ -83,11 +84,8 @@ function Signup() {
     setLoading(true);
 
     try {
-      const res = await fetch("http://localhost:5000/api/auth/signup", {
+      const res = await publicFetch("/auth/signup", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
         body: JSON.stringify(data),
       });
 

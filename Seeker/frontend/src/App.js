@@ -7,8 +7,10 @@ import Signup        from "./components/Signup";
 import Dashboard     from "./components/Dashboard";
 import ReportItem    from "./components/ReportItem";
 import ItemsList     from "./components/ItemsList";
+import ActivityCenter from "./components/ActivityCenter";
 import AdminUsers    from "./components/AdminUsers";
 import AdminReports  from "./components/AdminReports";
+import AdminDashboard from "./components/AdminDashboard";
 
 const PrivateRoute = ({ children }) => {
   const user = localStorage.getItem("user");
@@ -33,7 +35,9 @@ function App() {
         <Route path="/dashboard" element={<PrivateRoute><Dashboard /></PrivateRoute>} />
         <Route path="/report"    element={<PrivateRoute><ReportItem /></PrivateRoute>} />
         <Route path="/items"     element={<PrivateRoute><ItemsList /></PrivateRoute>} />
+        <Route path="/activity"  element={<PrivateRoute><ActivityCenter /></PrivateRoute>} />
 
+        <Route path="/admin"         element={<AdminRoute><AdminDashboard /></AdminRoute>} />
         <Route path="/admin/users"   element={<AdminRoute><AdminUsers /></AdminRoute>} />
         <Route path="/admin/reports" element={<AdminRoute><AdminReports /></AdminRoute>} />
 

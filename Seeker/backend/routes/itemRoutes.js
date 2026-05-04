@@ -11,6 +11,7 @@ router.get("/locations",     itemController.getLocations);
 
 // Protected authenticated users only
 router.post("/", auth, itemController.createItem);
+router.get("/my/activity", auth, itemController.getMyActivity);
 
 // Protected admin only
 router.patch("/:item_id/status", auth, itemController.updateItemStatus);

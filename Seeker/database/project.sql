@@ -45,8 +45,8 @@ create table items (
     item_type   varchar(10)  check (item_type in ('lost', 'found')),
     priority    varchar(10)  check (priority  in ('low', 'medium', 'high')),
     status      varchar(20)  default 'pending'
-                             check (status in ('pending', 'approved', 'rejected', 'resolved')),
-    image_url   varchar(255),
+                             check (status in ('pending', 'approved', 'rejected', 'claimed', 'resolved', 'returned', 'archived')),
+    image_url   varchar(max),
     report_date date,
     created_at  datetime     default getdate(),
 
@@ -62,9 +62,11 @@ create table claims (
     item_id           int,
     claimant_id       int,
     proof_description text,
-    proof_image       varchar(255),
+    proof_image       varchar(max),
+    proof_document    varchar(max),
+    proof_document_name varchar(255),
     claim_status      varchar(20) default 'pending'
-                                  check (claim_status in ('pending', 'approved', 'rejected')),
+                                  check (claim_status in ('pending', 'verified', 'approved', 'rejected')),
     claim_date        datetime    default getdate(),
 
     foreign key (item_id)     references items(item_id)  on delete cascade,

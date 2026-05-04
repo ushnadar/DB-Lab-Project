@@ -1,11 +1,35 @@
 import { useState } from "react";
-import { authFetch } from "../api";
+import { authFetch, fileToDataUrl } from "../api";
 import "../App.css";
 
 function ClaimModal({ item, onClose }) {
   const [proof, setProof]     = useState("");
+  const [proofImage, setProofImage] = useState("");
+  const [proofDocument, setProofDocument] = useState("");
+  const [proofDocumentName, setProofDocumentName] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError]     = useState("");
+
+  const handleFile = async (file, kind) => {
+    if (!file) return;
+
+    if (file.size > 2 * 1024 * 1024) {
+      setError("Proof files must be 2MB or smaller.");
+      return;
+    }
+
+    const dataUrl = await fileToDataUrl(file);
+    if (kind === "image") {
+      if (!file.type.startsWith("image/")) {
+        setError("Please upload an image for photo proof.");
+        return;
+      }
+      setProofImage(dataUrl);
+    } else {
+      setProofDocument(dataUrl);
+      setProofDocumentName(file.name);
+    }
+  };
 
   const handleSubmit = async () => {
     if (proof.trim().length < 10) {
@@ -23,6 +47,9 @@ function ClaimModal({ item, onClose }) {
         body: JSON.stringify({
           item_id: item.item_id,
           proof_description: proof.trim(),
+          proof_image: proofImage,
+          proof_document: proofDocument,
+          proof_document_name: proofDocumentName,
         }),
       });
 
@@ -73,6 +100,35 @@ function ClaimModal({ item, onClose }) {
             {proof.length} characters (min. 10)
           </div>
         </div>
+
+        <div className="form-row" style={{ marginTop: 14 }}>
+          <div className="field-wrap">
+            <label className="field-label">Proof Image</label>
+            <input
+              className="field-input"
+              type="file"
+              accept="image/*"
+              onChange={(e) => handleFile(e.target.files?.[0], "image")}
+            />
+          </div>
+
+          <div className="field-wrap">
+            <label className="field-label">Document</label>
+            <input
+              className="field-input"
+              type="file"
+              accept="image/*,.pdf"
+              onChange={(e) => handleFile(e.target.files?.[0], "document")}
+            />
+          </div>
+        </div>
+
+        {(proofImage || proofDocumentName) && (
+          <div className="proof-preview">
+            {proofImage && <img src={proofImage} alt="Proof preview" />}
+            {proofDocumentName && <span>{proofDocumentName}</span>}
+          </div>
+        )}
 
         {error && (
           <div style={{ marginTop: 10, padding: "8px 12px", background: "rgba(247,106,106,0.1)", border: "1px solid rgba(247,106,106,0.25)", borderRadius: 8, color: "var(--accent-2)", fontSize: 13 }}>

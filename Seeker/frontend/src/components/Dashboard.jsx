@@ -4,9 +4,11 @@ import "../App.css";
 const USER_CARDS = [
   { title: "View Items",  desc: "Browse all reported lost & found items", path: "/items"  },
   { title: "Report Item", desc: "Submit a new lost or found item report",  path: "/report" },
+  { title: "My Activity", desc: "Track notifications, reports, and claims", path: "/activity" },
 ];
 
 const ADMIN_EXTRA = [
+  { title: "Admin Dashboard", desc: "Review users, reports, and claims", path: "/admin" },
   { title: "Manage Users",   desc: "View all registered users",         path: "/admin/users"   },
   { title: "Manage Reports", desc: "Approve, reject, or resolve items", path: "/admin/reports" },
 ];

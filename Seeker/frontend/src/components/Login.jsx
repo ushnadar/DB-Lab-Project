@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
+import { publicFetch } from "../api";
 import "../App.css";
 
 function Login() {
@@ -44,11 +45,8 @@ function Login() {
     setLoading(true);
 
     try {
-      const res = await fetch("http://localhost:5000/api/auth/login", {
+      const res = await publicFetch("/auth/login", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
         body: JSON.stringify(data),
       });
 

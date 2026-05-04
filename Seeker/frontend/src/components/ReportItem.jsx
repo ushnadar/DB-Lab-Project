@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { authFetch, publicFetch } from "../api";
+import { authFetch, fileToDataUrl, publicFetch } from "../api";
 import "../App.css";
 
 const today      = new Date();
@@ -20,6 +20,7 @@ function ReportItem() {
     item_type:   "lost",
     priority:    "medium",
     report_date: fmt(today),
+    image_url:   "",
   });
 
   const [categories, setCategories] = useState([]);
@@ -49,6 +50,28 @@ function ReportItem() {
 
   const handleChange = (e) =>
     setData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+
+  const handleImageChange = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) {
+      setData((prev) => ({ ...prev, image_url: "" }));
+      return;
+    }
+
+    if (!file.type.startsWith("image/")) {
+      setErrors((prev) => ({ ...prev, image_url: "Please upload an image file" }));
+      return;
+    }
+
+    if (file.size > 2 * 1024 * 1024) {
+      setErrors((prev) => ({ ...prev, image_url: "Image must be 2MB or smaller" }));
+      return;
+    }
+
+    const imageUrl = await fileToDataUrl(file);
+    setErrors((prev) => ({ ...prev, image_url: "" }));
+    setData((prev) => ({ ...prev, image_url: imageUrl }));
+  };
 
   const handleSubmit = async () => {
     if (!validate()) return;
@@ -142,6 +165,20 @@ function ReportItem() {
                 onChange={handleChange}
                 rows={3}
               />
+            </div>
+
+            <div className="field-wrap">
+              <label className="field-label">Item Image</label>
+              <input
+                className="field-input"
+                type="file"
+                accept="image/*"
+                onChange={handleImageChange}
+              />
+              {errors.image_url && <span className="field-error">{errors.image_url}</span>}
+              {data.image_url && (
+                <img className="upload-preview" src={data.image_url} alt="Item preview" />
+              )}
             </div>
 
             <div className="form-row">
