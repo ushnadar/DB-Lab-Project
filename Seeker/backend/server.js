@@ -8,28 +8,26 @@ const allowedOrigins = [
   process.env.FRONTEND_URL,
 ].filter(Boolean);
 
-// Middleware 
+// Middleware
 app.use(cors({
-  origin(origin, callback) {
-    if (!origin || allowedOrigins.includes(origin)) {
-      return callback(null, true);
-    }
-    return callback(new Error("CORS not allowed"));
-  },
+  origin: true,
+  credentials: true
 }));
 app.use(express.json({ limit: "10mb" }));
 app.use("/uploads", express.static("uploads"));
 
-// Routes 
+// Routes
 const authRoutes  = require("./routes/auth");
 const itemRoutes  = require("./routes/itemRoutes");
 const claimRoutes = require("./routes/claimRoutes");
 const notificationRoutes = require("./routes/notificationRoutes");
+const duplicateRoutes = require("./routes/duplicateRoutes");
 
 app.use("/api/auth",   authRoutes);
 app.use("/api/items",  itemRoutes);
 app.use("/api/claims", claimRoutes);
 app.use("/api/notifications", notificationRoutes);
+app.use("/api/duplicates", duplicateRoutes);
 
 app.use((req, res) => {
   res.status(404).json({ message: `Route ${req.originalUrl} not found` });

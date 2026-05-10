@@ -3,13 +3,13 @@ const sql = require("mssql");
 const config = {
   user: "sa",
   password: "123456",
-  server: "LENOVO",   // machine name
+  server: "localhost",
   database: "project",
   options: {
     encrypt: false,
     trustServerCertificate: true
   },
-  instanceName: "SQLEXPRESS"  
+  instanceName: "SQLEXPRESS"
 };
 const poolPromise = sql.connect(config)
   .then((pool) => {

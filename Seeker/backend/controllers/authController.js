@@ -104,7 +104,7 @@ exports.login = async (req, res) => {
 
   try {
     const result = await query`
-      SELECT user_id, name, email, password, role
+      SELECT user_id, name, email, password, role, is_banned
       FROM users
       WHERE email = ${email.toLowerCase().trim()} AND role = ${role}
     `;
@@ -116,6 +116,14 @@ exports.login = async (req, res) => {
     }
 
     const user = result.recordset[0];
+
+    // ── BAN CHECK ─────────────────────────────────────────────────────────────
+    if (user.is_banned) {
+      return res.status(403).json({
+        message: "Your account has been banned. Please contact the administrator.",
+      });
+    }
+    // ─────────────────────────────────────────────────────────────────────────
 
     const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) {

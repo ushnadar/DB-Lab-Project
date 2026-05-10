@@ -1,29 +1,34 @@
+import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import "../App.css";
 
 const USER_CARDS = [
-  { title: "View Items",  desc: "Browse all reported lost & found items", path: "/items"  },
-  { title: "Report Item", desc: "Submit a new lost or found item report",  path: "/report" },
-  { title: "My Activity", desc: "Track notifications, reports, and claims", path: "/activity" },
-];
-
-const ADMIN_EXTRA = [
-  { title: "Admin Dashboard", desc: "Review users, reports, and claims", path: "/admin" },
-  { title: "Manage Users",   desc: "View all registered users",         path: "/admin/users"   },
-  { title: "Manage Reports", desc: "Approve, reject, or resolve items", path: "/admin/reports" },
+  { title: "View Items",    desc: "Browse all reported lost & found items",          path: "/items"    },
+  { title: "Report Item",   desc: "Submit a new lost or found item report",           path: "/report"   },
+  { title: "My Activity",   desc: "Track notifications, reports, and claims",         path: "/activity" },
+  { title: "🗺 Campus Map", desc: "View item pins, hotspots & alert zones on map",   path: "/map"      },
 ];
 
 function Dashboard() {
   const navigate = useNavigate();
-  const user = JSON.parse(localStorage.getItem("user") || "null");
+  const user = (() => {
+    try { return JSON.parse(localStorage.getItem("user") || "null"); } catch (_) { return null; }
+  })();
   const role = user?.role?.toLowerCase() || "user";
+
+  // ── Redirect admins to the admin dashboard ───────────────────────────────
+  // Admins should never land on the user dashboard. If they navigate here
+  // (e.g. by typing /dashboard manually), send them straight to /admin.
+  useEffect(() => {
+    if (role === "admin") navigate("/admin", { replace: true });
+  }, [role, navigate]);
+
+  if (role === "admin") return null; // prevent flash while redirecting
 
   const logout = () => {
     localStorage.clear();
     navigate("/login", { replace: true });
   };
-
-  const cards = role === "admin" ? [...USER_CARDS, ...ADMIN_EXTRA] : USER_CARDS;
 
   const initials = user?.name
     ? user.name.split(" ").map((w) => w[0]).join("").toUpperCase().slice(0, 2)
@@ -32,37 +37,25 @@ function Dashboard() {
   return (
     <div className="shell">
       <header className="topbar">
-        <div className="topbar-brand">
-          Lost & Found
-        </div>
-
+        <div className="topbar-brand">Lost & Found</div>
         <div className="topbar-right">
           <div className="user-chip">
             <div className="user-avatar">{initials}</div>
             <span className="user-name">{user?.name || "User"}</span>
-            <span className={`role-badge ${role}`}>{role}</span>
+            <span className="role-badge user">user</span>
           </div>
-          <button className="logout-btn" onClick={logout}>
-            ↪ Logout
-          </button>
+          <button className="logout-btn" onClick={logout}>↪ Logout</button>
         </div>
       </header>
 
       <main className="page-content">
         <div className="page-header">
-          <h1>
-            {role === "admin" ? "Admin Dashboard" : "Welcome back,"}
-            {role !== "admin" && ` ${user?.name?.split(" ")[0] || ""}!`}
-          </h1>
-          <p>
-            {role === "admin"
-              ? "Manage the Lost & Found system from here."
-              : "What would you like to do today?"}
-          </p>
+          <h1>Welcome back, {user?.name?.split(" ")[0] || ""}!</h1>
+          <p>What would you like to do today?</p>
         </div>
 
         <div className="dash-grid">
-          {cards.map((card) => (
+          {USER_CARDS.map((card) => (
             <div
               key={card.path}
               className="dash-card"

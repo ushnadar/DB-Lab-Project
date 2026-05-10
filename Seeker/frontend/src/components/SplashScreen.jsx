@@ -14,8 +14,8 @@ function SplashScreen() {
           </div>
 
           <h1>
-            Lost & Found<br />
-            <span>Made Simple</span>
+            Seeker<br />
+            <span>Lost & Found</span>
           </h1>
 
           <p>
