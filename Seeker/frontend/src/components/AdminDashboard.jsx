@@ -141,25 +141,25 @@ function AdminDashboard() {
             className="table-action-btn approve"
             onClick={() => navigate("/admin/reports")}
           >
-            📋 Manage Reports
+             Manage Reports
           </button>
           <button
             className="table-action-btn approve"
             onClick={() => navigate("/admin/duplicates")}
           >
-            🔍 Fraud Detection
+             Fraud Detection
           </button>
           <button
             className="table-action-btn"
             onClick={() => navigate("/admin/users")}
           >
-            👥 Manage Users
+             Manage Users
           </button>
           <button
             className="table-action-btn"
             onClick={() => navigate("/map")}
           >
-            🗺 Campus Map
+             Campus Map
           </button>
         </div>
 
@@ -179,7 +179,7 @@ function AdminDashboard() {
                   display: "flex", alignItems: "center", gap: 12,
                 }}
               >
-                <span style={{ fontSize: 22 }}>⏳</span>
+                <span style={{ fontSize: 22 }}></span>
                 <div>
                   <div style={{ fontWeight: 600 }}>
                     {stats.pendingItems} item{stats.pendingItems !== 1 ? "s" : ""} waiting for your review

@@ -6,7 +6,7 @@ const USER_CARDS = [
   { title: "View Items",    desc: "Browse all reported lost & found items",          path: "/items"    },
   { title: "Report Item",   desc: "Submit a new lost or found item report",           path: "/report"   },
   { title: "My Activity",   desc: "Track notifications, reports, and claims",         path: "/activity" },
-  { title: "🗺 Campus Map", desc: "View item pins, hotspots & alert zones on map",   path: "/map"      },
+  { title: " Campus Map", desc: "View item pins, hotspots & alert zones on map",   path: "/map"      },
 ];
 
 function Dashboard() {

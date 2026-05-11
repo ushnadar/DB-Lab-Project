@@ -34,16 +34,16 @@ function SplashScreen() {
 
           <div className="splash-stats">
             <div className="stat-item">
-              <div className="stat-num">500+</div>
-              <div className="stat-label">Items Recovered</div>
+              <div className="stat-num"></div>
+              <div className="stat-label"></div>
             </div>
             <div className="stat-item">
-              <div className="stat-num">98%</div>
-              <div className="stat-label">Success Rate</div>
+              <div className="stat-num"></div>
+              <div className="stat-label"></div>
             </div>
             <div className="stat-item">
-              <div className="stat-num">24h</div>
-              <div className="stat-label">Avg. Return Time</div>
+              <div className="stat-num"></div>
+              <div className="stat-label"></div>
             </div>
           </div>
         </div>

@@ -138,16 +138,16 @@ function ItemsList() {
                     <div className="meta-row">{item.category_name}</div>
                     <div className="meta-row">{item.location_name}</div>
                     <div className="meta-row">
-                      📅 Report Date: {formatDate(item.report_date)}
+                       Report Date: {formatDate(item.report_date)}
                     </div>
                     {item.item_type === "lost" && item.lost_date && (
                       <div className="meta-row">
-                        🔍 Date Lost: {formatDate(item.lost_date)}
+                         Date Lost: {formatDate(item.lost_date)}
                       </div>
                     )}
                     {item.item_type === "found" && item.found_date && (
                       <div className="meta-row">
-                        📦 Date Found: {formatDate(item.found_date)}
+                         Date Found: {formatDate(item.found_date)}
                       </div>
                     )}
                     {item.reported_by && <div className="meta-row">{item.reported_by}</div>}

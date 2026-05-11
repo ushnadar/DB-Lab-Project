@@ -138,7 +138,7 @@ export default function MapView() {
         html: `<div style="background:${color};border:2px solid #fff;border-radius:50% 50% 50% 0;
           width:28px;height:28px;transform:rotate(-45deg);box-shadow:0 2px 6px rgba(0,0,0,0.4);">
           <span style="transform:rotate(45deg);display:block;text-align:center;line-height:28px;font-size:13px;">
-            ${item.item_type === "lost" ? "🔍" : "📦"}
+            ${item.item_type === "lost" ? "" : ""}
           </span></div>`,
         iconSize: [28, 28], iconAnchor: [14, 28], className: "",
       });
@@ -223,7 +223,7 @@ export default function MapView() {
             radius: 500, color: "#7c6af7",
             fillColor: "rgba(124,106,247,0.1)", weight: 2,
           }).addTo(leafletMap.current)
-            .bindPopup("📍 Your location — showing found items within 500 m").openPopup();
+            .bindPopup(" Your location — showing found items within 500 m").openPopup();
           leafletMap.current.setView([latitude, longitude], 17);
         }
       },
@@ -261,7 +261,7 @@ export default function MapView() {
     alertCircle.current = window.L.circle([lat, lng], {
       radius: alertRadius, color: "#f7a36a",
       fillColor: "rgba(247,163,106,0.15)", weight: 2, dashArray: "6 4",
-    }).addTo(leafletMap.current).bindPopup("🔔 Alert Zone active").openPopup();
+    }).addTo(leafletMap.current).bindPopup(" Alert Zone active").openPopup();
 
     const matches = items.filter((item) => {
       if (item.item_type !== "found") return false;
@@ -313,8 +313,8 @@ export default function MapView() {
         <div className="topbar-right">
           {isAdmin && (
             <div style={{ display:"flex", gap:14, alignItems:"center", marginRight:14, fontSize:13 }}>
-              <span style={{ color:"#f76a6a", fontWeight:600 }}>🔍 {totalLost} Lost</span>
-              <span style={{ color:"#6af7a3", fontWeight:600 }}>📦 {totalFound} Found</span>
+              <span style={{ color:"#f76a6a", fontWeight:600 }}> {totalLost} Lost</span>
+              <span style={{ color:"#6af7a3", fontWeight:600 }}> {totalFound} Found</span>
             </div>
           )}
           <button className="logout-btn" onClick={() => navigate(-1)}>← Back</button>
@@ -330,7 +330,7 @@ export default function MapView() {
               <button key={f} type="button"
                 className={`role-btn ${filter === f ? "active" : ""}`}
                 onClick={() => setFilter(f)}>
-                {f === "all" ? "All Items" : f === "lost" ? "🔍 Lost" : "📦 Found"}
+                {f === "all" ? "All Items" : f === "lost" ? " Lost" : " Found"}
               </button>
             ))}
           </div>
@@ -341,7 +341,7 @@ export default function MapView() {
           </button>
 
           <button className="table-action-btn approve" onClick={handleNearMe}>
-            📍 Near Me
+             Near Me
           </button>
           {nearRadius > 0 && (
             <button className="table-action-btn reject" onClick={clearNearMe}>Clear Radius</button>
@@ -352,7 +352,7 @@ export default function MapView() {
             <>
               <button className={`table-action-btn ${placingAlert ? "reject" : ""}`}
                 onClick={toggleAlertPlacement}>
-                🔔 {placingAlert ? "Cancel — click the map" : alertActive ? "Move Alert Zone" : "Set Alert Zone"}
+                 {placingAlert ? "Cancel — click the map" : alertActive ? "Move Alert Zone" : "Set Alert Zone"}
               </button>
               {alertActive && (
                 <button className="table-action-btn reject" onClick={clearAlert}>Clear Alert</button>
@@ -367,7 +367,7 @@ export default function MapView() {
               publicFetch("/items/map").then(r=>r.json())
                 .then(d=>{setItems(Array.isArray(d)?d:[]);setLoading(false);})
                 .catch(()=>setLoading(false));
-            }}>🔄 Refresh</button>
+            }}> Refresh</button>
           )}
         </div>
 
@@ -387,7 +387,7 @@ export default function MapView() {
             background:"rgba(106,247,163,0.08)", border:"1px solid rgba(106,247,163,0.25)",
             borderRadius:8 }}>
             <strong style={{ fontSize:13 }}>
-              🔔 {alertMatches.length} found item{alertMatches.length !== 1 ? "s" : ""} in your alert zone:
+               {alertMatches.length} found item{alertMatches.length !== 1 ? "s" : ""} in your alert zone:
             </strong>
             <ul style={{ margin:"6px 0 0 16px", fontSize:12, color:"var(--text-secondary)" }}>
               {alertMatches.map((i) => (
@@ -401,7 +401,7 @@ export default function MapView() {
           <div style={{ marginBottom:12, padding:"8px 14px",
             background:"rgba(247,163,106,0.06)", border:"1px solid rgba(247,163,106,0.2)",
             borderRadius:8, fontSize:13, color:"var(--text-secondary)" }}>
-            🔔 Alert zone active — no found items currently in this zone.
+             Alert zone active — no found items currently in this zone.
           </div>
         )}
 
@@ -410,7 +410,7 @@ export default function MapView() {
           <div style={{ marginBottom:12, padding:"8px 14px",
             background:"rgba(124,106,247,0.08)", border:"1px solid rgba(124,106,247,0.2)",
             borderRadius:8, fontSize:13, color:"var(--text-secondary)" }}>
-            👤 <strong style={{ color:"var(--text-primary)" }}>Admin view</strong> —
+             <strong style={{ color:"var(--text-primary)" }}>Admin view</strong> —
             use the heatmap to identify high-risk campus zones and filter by type to review distribution.
           </div>
         )}
@@ -439,7 +439,7 @@ export default function MapView() {
           <div style={{ flex:1, minWidth:200, background:"var(--surface)", borderRadius:10, padding:"12px 16px" }}>
             <div style={{ fontSize:13, fontWeight:600, marginBottom:8 }}>Map Legend</div>
             <div style={{ fontSize:12, display:"flex", flexDirection:"column", gap:6 }}>
-              <span><span style={{ color:"#f76a6a", fontSize:16 }}>🔍</span> Lost item pin</span>
+              <span><span style={{ color:"#f76a6a", fontSize:16 }}></span> Lost item pin</span>
               <span><span style={{ color:"#6af7a3", fontSize:16 }}>📦</span> Found item pin</span>
               {showHeatmap && <>
                 <span>🟡 Low-risk hotspot</span>
