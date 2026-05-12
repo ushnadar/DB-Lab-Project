@@ -61,9 +61,8 @@ ALTER TABLE project.dbo.claims
 ALTER COLUMN proof_document_name NVARCHAR(255) NULL;
 GO
 
--- ============================================================
--- FIX 1: Add lost_date column to claims table
--- ============================================================
+
+--  Add lost_date column to claims table
 IF NOT EXISTS (
   SELECT 1 FROM sys.columns
   WHERE object_id = OBJECT_ID('claims') AND name = 'lost_date'
@@ -73,9 +72,8 @@ BEGIN
 END
 GO
 
--- ============================================================
--- FIX 2: Rebuild duplicatereports to track conflicting CLAIMS
--- ============================================================
+
+-- Rebuild duplicatereports to track conflicting CLAIMS
 IF OBJECT_ID('duplicatereports', 'U') IS NOT NULL
   DROP TABLE duplicatereports;
 GO
@@ -92,21 +90,7 @@ CREATE TABLE duplicatereports (
 );
 GO
 
--- ============================================================
--- FIX 3: Notification isolation — no schema change needed.
--- Bug is frontend-side (shared localStorage key "user").
--- ============================================================
-
--- ============================================================
--- FIX 4: Delete user cleanup — no schema change needed.
--- Existing ON DELETE CASCADE / SET NULL handles it correctly.
--- ============================================================
-
--- ============================================================
--- FIX 5: Auth bug — "no account found for this role" on login
--- ============================================================
-
--- Step 1: drop the old single-column unique index on email
+-- Notification isolation 
 DECLARE @uq_email_name SYSNAME;
 
 SELECT @uq_email_name = i.name
@@ -125,8 +109,6 @@ WHERE i.object_id = OBJECT_ID('users')
 IF @uq_email_name IS NOT NULL
     EXEC('DROP INDEX ' + QUOTENAME(@uq_email_name) + ' ON users');
 GO
-
--- Step 2: composite unique index — one account per email per role
 IF NOT EXISTS (
     SELECT 1 FROM sys.indexes
     WHERE object_id = OBJECT_ID('users') AND name = 'uq_users_email_role'
@@ -134,11 +116,12 @@ IF NOT EXISTS (
     CREATE UNIQUE INDEX uq_users_email_role ON users (email, role);
 GO
 
--- Step 3: recreate sp_signup with corrected duplicate check
 IF OBJECT_ID('sp_signup', 'P') IS NOT NULL
     DROP PROCEDURE sp_signup;
 GO
 
+
+-- signup procedure
 CREATE PROCEDURE sp_signup
     @name     VARCHAR(100),
     @email    VARCHAR(100),
@@ -319,7 +302,7 @@ GO
 -- STORED PROCEDURES
 -- ============================================================
 
--- PROCEDURE 1: sp_submit_claim  (TRANSACTION 1 of 3)
+-- PROCEDURE 1: sp_submit_claim  (TRANSACTION 1)
 IF OBJECT_ID('sp_submit_claim', 'P') IS NOT NULL DROP PROCEDURE sp_submit_claim;
 GO
 
@@ -381,7 +364,7 @@ BEGIN
 END
 GO
 
--- PROCEDURE 2: sp_auto_resolve_item  (TRANSACTION 2 of 3)
+-- PROCEDURE 2: sp_auto_resolve_item  (TRANSACTION 2)
 IF OBJECT_ID('sp_auto_resolve_item', 'P') IS NOT NULL DROP PROCEDURE sp_auto_resolve_item;
 GO
 
@@ -426,7 +409,7 @@ BEGIN
 END
 GO
 
--- PROCEDURE 3: sp_approve_claim  (TRANSACTION 3 of 3)
+-- PROCEDURE 3: sp_approve_claim  (TRANSACTION 3 )
 IF OBJECT_ID('sp_approve_claim', 'P') IS NOT NULL DROP PROCEDURE sp_approve_claim;
 GO
 

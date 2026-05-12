@@ -70,7 +70,7 @@ CREATE TABLE claims (
     proof_image         VARCHAR(MAX),
     proof_document      VARCHAR(MAX),
     proof_document_name NVARCHAR(255),
-    lost_date           DATE NULL,                  -- FIX 1: date claimant says they lost the item
+    lost_date           DATE NULL,                  --  date claimant says they lost the item
     claim_status        VARCHAR(20) DEFAULT 'pending'
                                     CHECK (claim_status IN ('pending', 'verified', 'approved', 'rejected')),
     claim_date          DATETIME    DEFAULT GETDATE(),
@@ -193,9 +193,6 @@ GO
 
 -- ============================================================
 -- Stored procedure: sp_login
--- No logic change needed here — it already normalises the email
--- and filters by role. The signup fix above ensures the row
--- actually exists when login runs.
 -- ============================================================
 CREATE PROCEDURE sp_login
     @email VARCHAR(100),
@@ -220,6 +217,5 @@ BEGIN
     FROM   users
     WHERE  email = LOWER(LTRIM(RTRIM(@email)))
       AND  role  = @role;
-    -- Returns 0 rows if not found; backend should treat empty result as "no account found"
 END
 GO
