@@ -614,9 +614,6 @@ GO
 PRINT 'database_additions complete. Views, procedures, and triggers installed.';
 GO
 
--- ============================================================
--- FIX 6: Rebuild claims → items FK with ON DELETE CASCADE
--- ============================================================
 DECLARE @fk_claims_item SYSNAME;
 
 SELECT @fk_claims_item = fk.name
@@ -638,9 +635,6 @@ GO
 PRINT 'FIX 6: claims → items FK rebuilt with ON DELETE CASCADE.';
 GO
 
--- ============================================================
--- NEW FEATURES (merged from new_features.sql)
--- ============================================================
 
 -- BAN SYSTEM
 IF NOT EXISTS (
@@ -652,7 +646,7 @@ BEGIN
 END
 GO
 
--- IS_SUSPICIOUS FLAG — admin-controlled, not cleared by user activity deletions
+-- IS_SUSPICIOUS FLAG — admin-controlled
 IF NOT EXISTS (
   SELECT 1 FROM sys.columns
   WHERE object_id = OBJECT_ID('users') AND name = 'is_suspicious'
@@ -662,7 +656,6 @@ BEGIN
 END
 GO
 
--- ITEM DATE COLUMNS — separate lost_date and found_date from report_date
 IF NOT EXISTS (
   SELECT 1 FROM sys.columns
   WHERE object_id = OBJECT_ID('items') AND name = 'lost_date'
@@ -708,8 +701,9 @@ UPDATE locations SET latitude = 31.4819000, longitude = 74.3040000 WHERE locatio
 UPDATE locations SET latitude = 31.4807000, longitude = 74.3030000 WHERE location_name = 'Main Gate';
 UPDATE locations SET latitude = 31.4815212, longitude = 74.3030141 WHERE location_name = 'Other';
 GO
-
--- VIEW: vw_map_items — feeds the /items/map API endpoint (uses DISTINCT)
+--========================================================================
+-- VIEW4 : vw_map_items — feeds the /items/map API endpoint
+--==========================================================================
 IF OBJECT_ID('vw_map_items', 'V') IS NOT NULL DROP VIEW vw_map_items;
 GO
 
@@ -810,7 +804,7 @@ BEGIN
 END;
 GO
 
--- CASCADE UPDATE: locations.location_id → items (ON UPDATE CASCADE)
+-- CASCADE UPDATE: locations.location_id → items 
 DECLARE @fk_items_loc SYSNAME;
 
 SELECT @fk_items_loc = fk.name
@@ -833,12 +827,7 @@ GO
 PRINT 'New features complete.';
 GO
 
--- ============================================================
--- SOFT DELETE FIX (merged from add_hidden_flag.sql)
--- hidden_by_user = 1 hides a rejected/approved claim from the
--- user's activity view without deleting it from the database.
--- Admin's view and duplicatereports are completely unaffected.
--- ============================================================
+-
 IF NOT EXISTS (
   SELECT 1 FROM sys.columns
   WHERE object_id = OBJECT_ID('claims') AND name = 'hidden_by_user'
@@ -851,45 +840,6 @@ GO
 PRINT 'hidden_by_user column added to claims.';
 GO
 
--- ============================================================
--- COMPLETE DATABASE CONCEPTS SUMMARY
--- ============================================================
---
--- VIEWS (5 total):
---   vw_active_items                    — active items pre-joined
---   vw_claim_overview                  — claims with legitimacy flag
---   vw_user_risk_summary               — per-user fraud stats
---   vw_map_items                       — items + coordinates (uses DISTINCT)
---   vw_banned_users                    — banned account overview
---
--- STORED PROCEDURES (5 total):
---   sp_submit_claim      — TRANSACTION 1: claim insert + item status update
---   sp_auto_resolve_item — TRANSACTION 2: dual item resolve
---   sp_approve_claim     — TRANSACTION 3: approve + return + reject others
---   sp_delete_user_safe  — safe user deletion with admin guard + audit
---   sp_ban_user          — ban/unban user + audit log
---
--- TRIGGERS (4 total):
---   tr_auto_flag_duplicate_claims        — AFTER INSERT on claims
---   tr_audit_item_status_change          — AFTER UPDATE on items
---   tr_prevent_self_claim                — INSTEAD OF INSERT on claims
---   tr_flag_suspicious_on_duplicate_claim— AFTER INSERT on duplicatereports
---
--- TRANSACTIONS (exactly 3, inside procedures):
---   TRANSACTION 1 — sp_submit_claim
---   TRANSACTION 2 — sp_auto_resolve_item
---   TRANSACTION 3 — sp_approve_claim
---
--- CASCADE:
---   claims.item_id    → items     ON DELETE CASCADE
---   items.location_id → locations ON UPDATE CASCADE
---   notifications.user_id → users ON DELETE CASCADE  (base schema)
---   items.user_id     → users     ON DELETE SET NULL  (base schema)
---
--- DISTINCT:
---   Used in vw_map_items to prevent duplicate rows
---
--- ============================================================
 
 PRINT 'feature_updates.sql fully complete.';
 GO
